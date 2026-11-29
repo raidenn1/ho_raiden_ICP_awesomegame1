@@ -301,13 +301,18 @@ class Camera:
 
             #since using self.game.all_sprites does all sprites, this makes sure its only Mob
             if isinstance(sprite, Mob):
+                #checks if there is damage stored
                 if sprite.damage_image is not None:
+                    #draws healthbar onto mob
                     pg.draw.rect(self.game.screen, "Red", (offset_pos.x + sprite.rect.width / 12, offset_pos.y + sprite.rect.height / 1 , HEALTHBAR_WIDTH, HEALTHBAR_HEIGHT))
                     #multiples healthbar width by a fraction to display the remaining health in any format width
                     pg.draw.rect(self.game.screen, "GREEN", (offset_pos.x + sprite.rect.width / 12, offset_pos.y + sprite.rect.height / 1 , HEALTHBAR_WIDTH * (sprite.health / sprite.max_health) , HEALTHBAR_HEIGHT))
-                    self.game.screen.blit(sprite.damage_image, self.pos)
+                    self.game.screen.blit(sprite.damage_image, (offset_pos.x, offset_pos.y - 20))
+                    # if 500ms stop damage text
+                if pg.time.get_ticks() - sprite.damage_time >= 500:
+                    sprite.damage_image = None
             
-
+               
 class Particle(Sprite):
     def __init__(self, game, x, y):
         self.groups = game.all_sprites, game.all_particles
@@ -389,9 +394,10 @@ class Mob(Sprite):
         self.last_update = 0
         self.current_frame = 0
         self.hit_rect = MOB_HIT_RECT
-        self.health = 100
-        self.max_health = 100
+        self.health = ZOMBIE_HEALTH
+        self.max_health = ZOMBIE_HEALTH
         self.damage_image = None
+        self.damage_time = 0
         
         # print("mob initialized...")
         # print("Mobs = 1")
@@ -403,10 +409,16 @@ class Mob(Sprite):
         # 100 - 25
         self.health -= damage
         #if 0 kill player
-        self.font = pg.font.Font(None, 24)
+        #font
+        self.font = pg.font.Font(None, 32)
         self.damage_text = f"-{damage}"
         self.damage_image = self.font.render(self.damage_text, True, "red")
-        
+        #resets time
+        self.damage_time = pg.time.get_ticks()
+        # if pg.time.get_ticks() - self.damage_time >= 5000:
+        #     self.damage_text = None
+
+        #if health is 0 kills mob
         if self.health <= 0:
             self.kill()
     
