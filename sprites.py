@@ -421,7 +421,27 @@ class Mob(Sprite):
         #if health is 0 kills mob
         if self.health <= 0:
             self.kill()
-    
+
+
+    def avoid_mobs(self):
+        #cs50 note
+        # Zombie A detects Zombie B nearby
+        # Zombie A calculates the direction away from Zombie B
+        # Zombie A adjusts its movement to move away
+        # Both zombies do this so they naturally spread apart
+
+        #checks every mob instead of just like 1 or 2
+        for mob in self.game.all_mobs:
+            #checks if its itself
+            if mob != self:
+                #calculates how far away other zombie is
+                distance = self.pos.distance_to(mob.pos)
+                if distance < 40:
+                    # print("Zombie nearby!")
+                    direction = self.pos - mob.pos
+                    #makes vector length = to 1 keeping same direction
+                    direction = direction.normalize()
+                    self.vel += direction
    
 
 
@@ -492,6 +512,7 @@ class Mob(Sprite):
         self.animate()
         if self.game.player:
             self.chase(self.game.player)
+            self.avoid_mobs()
             self.rect.center = self.pos
             self.pos += self.vel * self.game.dt
             self.hit_rect.centerx = self.pos.x
@@ -499,6 +520,5 @@ class Mob(Sprite):
             self.hit_rect.centery = self.pos.y
             collide_with_walls(self, self.game.all_walls, 'y')
             self.rect.center = self.hit_rect.center
-
-
+        
 
