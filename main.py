@@ -98,7 +98,8 @@ class Game:
         self.all_particles = pg.sprite.Group()
         self.all_bullets = pg.sprite.Group()
         self.camera = Camera(self)
-
+        
+    
         for row, tiles in enumerate(self.map.data):
             for col, tile, in enumerate(tiles):
                 if tile == '1':
@@ -172,6 +173,29 @@ class Game:
         # self.draw_text(f"Score:{self.score}", 24, WHITE, WIDTH/2, HEIGHT/8)
         # self.draw_text(f"High Score:{self.high_score}", 24, WHITE, WIDTH/2, HEIGHT/12)
         pg.display.flip()
+
+    def start_round(self):
+        self.round_number = 1
+        self.spawn_zombies()
+        print(self.round_number)
+        
+    #Increase round number
+    #Determine how many zombies this round has
+    #Reset spawned zombie counter
+
+
+    def spawn_zombies(self):
+        Mob(self, 0, 0) 
+        print("Zombie Spawned")
+
+    #Spawn zombies gradually
+
+
+    def check_round(self):
+        if self.zombies_spawned == 0:
+            self.round_number += 1
+    #Check whether all zombies are spawned and dead
+
 
 # game class instantiated
 if __name__ == "__main__":

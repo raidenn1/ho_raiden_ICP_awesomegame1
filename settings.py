@@ -44,3 +44,9 @@ ZOMBIE_HEALTH = 100
 #healthbar
 HEALTHBAR_WIDTH = 50
 HEALTHBAR_HEIGHT = 8
+
+#separation with zombies
+SEPARATION_FORCE = 200
+
+#round settings
+ROUND = 1

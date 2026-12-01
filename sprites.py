@@ -73,7 +73,7 @@ class Player(Sprite):
         self.shoot = False
         self.shoot_cooldown = 0
         print('player instantiated')
-        # print(self.pos)   
+        # print(self.vel)   
         
     def player_rotation(self):
         #gets the position of mouse
@@ -207,7 +207,7 @@ class Wall(Sprite):
         self.y = y*TILESIZE
         self.rect.x = self.x
         self.rect.y = self.y
-        print("wall initialized...")
+        # print("wall initialized...")
         # print(self.rect.x)
         # print(self.rect.y)
         self.last_update = 0
@@ -441,9 +441,10 @@ class Mob(Sprite):
                     direction = self.pos - mob.pos
                     #makes vector length = to 1 keeping same direction
                     direction = direction.normalize()
-                    self.vel += direction
-   
+                    self.vel += direction * SEPARATION_FORCE
 
+                    
+                
 
     def load_images(self):
             self.idle_frames = [self.spritesheet.get_image(ZOMBIE_WIDTH, ZOMBIE_HEIGHT, ZOMBIE_WIDTH, ZOMBIE_HEIGHT),
