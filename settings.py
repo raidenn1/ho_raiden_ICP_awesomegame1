@@ -50,3 +50,4 @@ SEPARATION_FORCE = 200
 
 #round settings
 ROUND = 1
+MAX_ZOMBIES = 8

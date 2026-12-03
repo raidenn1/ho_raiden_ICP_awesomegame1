@@ -48,6 +48,17 @@ FREEDOM: You can move freely, dodge the zombies, and shoot them
 
 '''
 
+# to do list
+# fix player diagnal movement
+# add player healthbar on the top
+# possibly add a boss
+# add real progression
+# add mini boss zombies
+# new map version 2
+# designated zombie spawns
+# new hud
+
+
 #game engine starting
 class Game:
     # provides first attributes of the class
@@ -67,6 +78,8 @@ class Game:
         self.zombies_to_spawn = 0
         self.zombies_spawned = 0
         self.zombies_alive = 0
+        self.round_active = False
+        self.next_round_time = 0
         
     # responsible for images, audio, and things for use
     def load_data(self, map):
@@ -163,6 +176,8 @@ class Game:
 
     # updates all sprites
     def update(self):
+        self.check_round()
+        self.zombie_spawning()
         self.all_sprites.update()
         
 
@@ -175,6 +190,8 @@ class Game:
         self.screen.blit(self.map_img, map_offset)
         # self.all_sprites.draw(self.screen)
         self.camera.custom_draw()
+        self.draw_text(f"Round: {self.round_number}", 24, WHITE, WIDTH/2, HEIGHT/12)
+        self.draw_text(f"Zombies Left: {self.zombies_alive + self.zombies_to_spawn}", 24, WHITE, WIDTH/2, HEIGHT/7)
         # self.draw_text("Frames per second: " + str(floor(1/self.dt) ), 24, WHITE, WIDTH/2, HEIGHT/4)
         # self.draw_text(f"Coins:{self.player.coins}", 24, WHITE, WIDTH/2, HEIGHT/7)
         # self.draw_text(f"Score:{self.score}", 24, WHITE, WIDTH/2, HEIGHT/8)
@@ -182,9 +199,9 @@ class Game:
         pg.display.flip()
 
     def start_round(self):
-        self.round_number = 1
+        self.round_number += 1
         self.zombies_to_spawn = 5 + (self.round_number - 1) * 3
-        self.spawn_zombies()
+        self.round_active = True
         print(self.round_number)
         
     #Increase round number
@@ -198,14 +215,35 @@ class Game:
             y = random.randint(1, 30)
             Mob(self, x, y) 
             self.zombies_alive += 1
+            self.round_active = True
         # print("Zombie Spawned")
 
     #Spawn zombies gradually
 
 
     def check_round(self):
-        if self.zombies_spawned == 0:
-            self.round_number += 1
+        if self.zombies_alive == 0 and self.zombies_to_spawn == 0 and self.round_active:
+            self.round_active = False
+        if self.round_active == False:
+            self.start_round()
+
+
+    def zombie_spawning(self):
+        #if the round is active
+        if self.round_active:
+            while self.zombies_alive < 8 and self.zombies_to_spawn > 0:
+                x = random.randint(1, 30)
+                y = random.randint(1, 30)
+                Mob(self, x, y)
+                self.zombies_alive += 1
+                self.zombies_to_spawn -= 1
+
+
+
+
+    # if zombies to spawn is greater than 8
+    # spawn them
+    
     #Check whether all zombies are spawned and dead
 
 
