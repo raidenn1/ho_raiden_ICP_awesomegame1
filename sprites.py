@@ -11,32 +11,46 @@ vec = pg.math.Vector2
 
 import math
 
+#one as in sprite 1 and 2 as in sprite 2
 def collide_hit_rect(one, two):
+    #one hit rect is players collsion rectangle --- two.rect is the walls rectangle
     return one.hit_rect.colliderect(two.rect)
 
+#checks for object, group of walls, and dir for direction x and y
 def collide_with_walls(sprite, group, dir):
-    #check for x collision
+    #check for x collision horizontally
     if dir == 'x':
         #checking to see if we've collided with hitrects
+        #sprite is player, group is wall, false is to not delete, collide hit rect is our custom func.
+        #result stores this in hits, if hits is 0 hits is empty
         hits = pg.sprite.spritecollide(sprite, group, False, collide_hit_rect)
         if hits:
-            # this line checks to see if we're to the left of the wall
+            #if the player did hit something this line runs
+            #this line checks to see if we are approaching from the left of the wall
+            #right of player center
             if hits[0].rect.centerx > sprite.hit_rect.centerx:
                 sprite.pos.x = hits[0].rect.left - sprite.hit_rect.width / 2
+                #does the same thing for opposite side
+                #checks if the player is approaching from the right side of the wall
             if hits[0].rect.centerx < sprite.hit_rect.centerx:
                 sprite.pos.x = hits[0].rect.right + sprite.hit_rect.width / 2
+            #stops horizontal movement
+            #updates collision rectangle to match correct position
             sprite.vel.x = 0
             sprite.hit_rect.centerx = sprite.pos.x
+    #nearly same thing but for the Y axis (vertical)
     if dir == 'y':
  #checking to see if we've collided with hitrects
         hits = pg.sprite.spritecollide(sprite, group, False, collide_hit_rect)
         if hits:
-            # this line checks to see if we're above the wall
+            #this line checks to see if we're above the wall
+            #if the wall is below the player, the player is repositioned above the wall
             if hits[0].rect.centery > sprite.hit_rect.centery:
-                #re position the player (sprite) to the top of the wall
                 sprite.pos.y = hits[0].rect.top - 5 - sprite.hit_rect.height / 2
+                #if wall is above player, reposition down
             if hits[0].rect.centery < sprite.hit_rect.centery:
                 sprite.pos.y = hits[0].rect.bottom + sprite.hit_rect.width / 2
+            #stops vertical movement
             sprite.vel.y = 0
             sprite.hit_rect.centery = sprite.pos.y
 
@@ -421,7 +435,7 @@ class Mob(Sprite):
         #if health is 0 kills mob
         if self.health <= 0:
             self.kill()
-
+            self.game.zombies_alive -= 1
 
     def avoid_mobs(self):
         #cs50 note

@@ -19,6 +19,8 @@ import math
 
 from math import floor
 
+import random
+
 '''
 Why are wer making game a class?
 Why is it capitalized
@@ -61,6 +63,10 @@ class Game:
         pg.time.get_ticks()
         self.high_score = 0
         self.score = 0
+        self.round_number = 0
+        self.zombies_to_spawn = 0
+        self.zombies_spawned = 0
+        self.zombies_alive = 0
         
     # responsible for images, audio, and things for use
     def load_data(self, map):
@@ -116,6 +122,7 @@ class Game:
         # pg.mixer.music.play(loops=-1)
     # core game engine to keep running
     def run(self):
+        self.start_round()
         self.playing = True
         while self.playing:
             # self.screen.blit(self.player.image, self.player.rect)
@@ -176,6 +183,7 @@ class Game:
 
     def start_round(self):
         self.round_number = 1
+        self.zombies_to_spawn = 5 + (self.round_number - 1) * 3
         self.spawn_zombies()
         print(self.round_number)
         
@@ -185,8 +193,12 @@ class Game:
 
 
     def spawn_zombies(self):
-        Mob(self, 0, 0) 
-        print("Zombie Spawned")
+        for i in range(self.zombies_to_spawn):
+            x = random.randint(1, 30)
+            y = random.randint(1, 30)
+            Mob(self, x, y) 
+            self.zombies_alive += 1
+        # print("Zombie Spawned")
 
     #Spawn zombies gradually
 
