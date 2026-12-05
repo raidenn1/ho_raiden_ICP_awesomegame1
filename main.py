@@ -192,6 +192,7 @@ class Game:
         self.camera.custom_draw()
         self.draw_text(f"Round: {self.round_number}", 24, WHITE, WIDTH/2, HEIGHT/12)
         self.draw_text(f"Zombies Left: {self.zombies_alive + self.zombies_to_spawn}", 24, WHITE, WIDTH/2, HEIGHT/7)
+        self.draw_text(f"Health: {self.player.health}", 24, WHITE, WIDTH/2, HEIGHT/2)
         # self.draw_text("Frames per second: " + str(floor(1/self.dt) ), 24, WHITE, WIDTH/2, HEIGHT/4)
         # self.draw_text(f"Coins:{self.player.coins}", 24, WHITE, WIDTH/2, HEIGHT/7)
         # self.draw_text(f"Score:{self.score}", 24, WHITE, WIDTH/2, HEIGHT/8)

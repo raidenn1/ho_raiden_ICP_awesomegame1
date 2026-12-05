@@ -86,9 +86,20 @@ class Player(Sprite):
         self.cofric = -0.1
         self.shoot = False
         self.shoot_cooldown = 0
+        self.health = 100
+        self.max_health = 100
+        self.last_hit = 0
         print('player instantiated')
         # print(self.vel)   
         
+    def take_damage(self, zombie_dmg):
+        self.health -= zombie_dmg
+        
+
+        if self.health < 0:
+            print("Stop")
+
+
     def player_rotation(self):
         #gets the position of mouse
         self.mouse_coords = pg.mouse.get_pos()
@@ -412,6 +423,7 @@ class Mob(Sprite):
         self.max_health = ZOMBIE_HEALTH
         self.damage_image = None
         self.damage_time = 0
+        self.zombie_dmg = ZOMBIE_DMG
         
         # print("mob initialized...")
         # print("Mobs = 1")
@@ -429,13 +441,19 @@ class Mob(Sprite):
         self.damage_image = self.font.render(self.damage_text, True, "red")
         #resets time
         self.damage_time = pg.time.get_ticks()
-        # if pg.time.get_ticks() - self.damage_time >= 5000:
-        #     self.damage_text = None
 
         #if health is 0 kills mob
         if self.health <= 0:
             self.kill()
             self.game.zombies_alive -= 1
+
+    def can_take_damage(self, zombie_dmg):
+        self.current_time = pg.time.get_ticks()
+        if self.current_time - self.last_hit >= 1000:
+            self.take_damage(zombie_dmg)
+            
+
+        
 
     def avoid_mobs(self):
         #cs50 note
@@ -524,6 +542,9 @@ class Mob(Sprite):
             self.vel.y = 0
 
     def update(self):
+        if self.hit_rect.colliderect(self.game.player.hit_rect):
+            self.game.player.take_damage(self.zombie_dmg)
+        
         self.animate()
         if self.game.player:
             self.chase(self.game.player)
