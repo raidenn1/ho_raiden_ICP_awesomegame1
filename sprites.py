@@ -92,6 +92,7 @@ class Player(Sprite):
         print('player instantiated')
         # print(self.vel)   
         
+    # in progress   
     def take_damage(self, zombie_dmg):
         self.health -= zombie_dmg
         
@@ -283,8 +284,7 @@ class Bullet(Sprite):
         self.x += self.x_vel
         self.y += self.y_vel
 
-        #self.rect.x += int(self.x)
-        #self.rect.y += int(self.y)
+
         #constantly updating the center to draw image
         #integer bc pg uses whole pixel coordinates
         self.rect.center = (int(self.x), int(self.y))
@@ -309,11 +309,14 @@ class Bullet(Sprite):
 
 class Camera:
     def __init__(self, game):
+        #initalizes camera
         self.game = game
         self.offset = pg.math.Vector2()
 
     def custom_draw(self):
         #make the camera follow the player by calculating how far camera moved
+        #also relative to world
+        #followed Youtube video that covered this in a similar game
         self.offset.x = self.game.player.rect.centerx - WIDTH // 2
         self.offset.y = self.game.player.rect.centery - HEIGHT // 2
 
@@ -324,6 +327,10 @@ class Camera:
             #draw sprite at camera adjusted pos
             self.game.screen.blit(sprite.image, offset_pos)
 
+
+            
+            #this is my damage ticks and healthbar
+            #placed in camera bc if I were to draw them normally the mob would be over it
             #since using self.game.all_sprites does all sprites, this makes sure its only Mob
             if isinstance(sprite, Mob):
                 #checks if there is damage stored

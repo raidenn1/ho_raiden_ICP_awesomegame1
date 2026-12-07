@@ -74,6 +74,8 @@ class Game:
         pg.time.get_ticks()
         self.high_score = 0
         self.score = 0
+
+        #round settings
         self.round_number = 0
         self.zombies_to_spawn = 0
         self.zombies_spawned = 0
@@ -135,6 +137,7 @@ class Game:
         # pg.mixer.music.play(loops=-1)
     # core game engine to keep running
     def run(self):
+        #starts round 1
         self.start_round()
         self.playing = True
         while self.playing:
@@ -176,7 +179,9 @@ class Game:
 
     # updates all sprites
     def update(self):
+        #constantly checking if a round is active
         self.check_round()
+        #zombies spawning
         self.zombie_spawning()
         self.all_sprites.update()
         
@@ -199,9 +204,15 @@ class Game:
         # self.draw_text(f"High Score:{self.high_score}", 24, WHITE, WIDTH/2, HEIGHT/12)
         pg.display.flip()
 
+    
+
     def start_round(self):
+        #makes roud higher
         self.round_number += 1
+        #calculation for zombies each round +3
         self.zombies_to_spawn = 5 + (self.round_number - 1) * 3
+        #turns True when the round is started to let-
+        #-check round to not start another
         self.round_active = True
         print(self.round_number)
         
@@ -211,11 +222,16 @@ class Game:
 
 
     def spawn_zombies(self):
+        #makes zombies spawn based on calculations from earlier
         for i in range(self.zombies_to_spawn):
+            #x and y are random *will change
             x = random.randint(1, 30)
             y = random.randint(1, 30)
-            Mob(self, x, y) 
+            #spawns mob
+            Mob(self, x, y)
+            #counter for amount of zombies alive 
             self.zombies_alive += 1
+            #makes sure round is still active
             self.round_active = True
         # print("Zombie Spawned")
 
@@ -223,8 +239,11 @@ class Game:
 
 
     def check_round(self):
+        #if there are no zombies turn off round
         if self.zombies_alive == 0 and self.zombies_to_spawn == 0 and self.round_active:
             self.round_active = False
+        #if round is not active start another
+        #will fix this up to be a little more smoother
         if self.round_active == False:
             self.start_round()
 
@@ -232,20 +251,19 @@ class Game:
     def zombie_spawning(self):
         #if the round is active
         if self.round_active:
+            #when the round is active only spawn 8 at a time
+            #this prevents lag
             while self.zombies_alive < 8 and self.zombies_to_spawn > 0:
                 x = random.randint(1, 30)
                 y = random.randint(1, 30)
                 Mob(self, x, y)
                 self.zombies_alive += 1
+                #removes from how many zombies are left to spawn
                 self.zombies_to_spawn -= 1
 
 
 
 
-    # if zombies to spawn is greater than 8
-    # spawn them
-    
-    #Check whether all zombies are spawned and dead
 
 
 # game class instantiated
