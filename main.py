@@ -51,6 +51,7 @@ FREEDOM: You can move freely, dodge the zombies, and shoot them
 # to do list
 # fix player diagnal movement
 # add player healthbar on the top
+# add currency to progress with new weapons and abilities
 # possibly add a boss
 # add real progression
 # add mini boss zombies
@@ -153,7 +154,7 @@ class Game:
 
     # gets the user inputs            
     def events(self):
-        for event in pg.event.get():
+        for event in pg.event.get(): 
             if event.type == pg.QUIT:
                 if self.score > self.high_score:
                     with open(path.join(self.game_dir, self.game_save_file), 'w') as f:

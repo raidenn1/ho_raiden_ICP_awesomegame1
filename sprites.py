@@ -100,6 +100,18 @@ class Player(Sprite):
         if self.health < 0:
             print("Stop")
 
+    # def can_take_damage(self, zombie_dmg):
+    #     self.current_time = pg.time.get_ticks()
+    #     if self.current_time - self.last_hit >= 1000:
+    #             self.take_damage(zombie_dmg)
+
+    def can_take_damage(self, zombie_dmg):
+        current_time = pg.time.get_ticks()
+
+        if current_time - self.last_hit >= 1000:
+            self.take_damage(zombie_dmg)
+            self.last_hit = current_time            
+
 
     def player_rotation(self):
         #gets the position of mouse
@@ -454,10 +466,10 @@ class Mob(Sprite):
             self.kill()
             self.game.zombies_alive -= 1
 
-    def can_take_damage(self, zombie_dmg):
-        self.current_time = pg.time.get_ticks()
-        if self.current_time - self.last_hit >= 1000:
-            self.take_damage(zombie_dmg)
+    # def can_take_damage(self, zombie_dmg):
+    #     self.current_time = pg.time.get_ticks()
+    #     if self.current_time - self.last_hit >= 1000:
+    #         self.take_damage(zombie_dmg)
             
 
         
@@ -550,7 +562,7 @@ class Mob(Sprite):
 
     def update(self):
         if self.hit_rect.colliderect(self.game.player.hit_rect):
-            self.game.player.take_damage(self.zombie_dmg)
+            self.game.player.can_take_damage(self.zombie_dmg)
         
         self.animate()
         if self.game.player:
