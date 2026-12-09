@@ -49,15 +49,15 @@ FREEDOM: You can move freely, dodge the zombies, and shoot them
 '''
 
 # to do list
-# fix player diagnal movement
-# add player healthbar on the top
-# add currency to progress with new weapons and abilities
+# fix player diagnal movement -- Done
+# add player healthbar on the top -- Done
+# add currency to progress with new weapons and abilities -- Quater Done
 # possibly add a boss
 # add real progression
 # add mini boss zombies
 # new map version 2
 # designated zombie spawns
-# new hud
+# new hud -- Half Done
 
 
 #game engine starting
@@ -163,10 +163,10 @@ class Game:
                 if self.playing:
                     self.playing = False
                 self.running = False
-
-    def draw_text(self, text, size, color, x, y):
+    #learned default parameters very useful
+    def draw_text(self, text, size, color, x, y, font="arial"):
         # gets the font from the computer
-        font_name = pg.font.match_font('arial')
+        font_name = pg.font.match_font(font)
         # creates the actual font that will be used
         font = pg.font.Font(font_name, size)
         # creates something that pygame can actually use to draw
@@ -196,9 +196,35 @@ class Game:
         self.screen.blit(self.map_img, map_offset)
         # self.all_sprites.draw(self.screen)
         self.camera.custom_draw()
-        self.draw_text(f"Round: {self.round_number}", 24, WHITE, WIDTH/2, HEIGHT/12)
-        self.draw_text(f"Zombies Left: {self.zombies_alive + self.zombies_to_spawn}", 24, WHITE, WIDTH/2, HEIGHT/7)
-        self.draw_text(f"Health: {self.player.health}", 24, WHITE, WIDTH/2, HEIGHT/2)
+
+        #round text
+        # pg.draw.rect(self.screen, "BLACK", (410, 50, PLAYER_HEALTHBAR_WIDTH , PLAYER_HEALTHBAR_HEIGHT *1.7))
+        self.draw_text(f"Round: {self.round_number}", 32, WHITE, WIDTH/2, HEIGHT/7, "Consolas")
+        self.draw_text(f"Zombies Left: {self.zombies_alive + self.zombies_to_spawn}", 32, RED, WIDTH/2, HEIGHT/12, "Consolas")
+
+        #coins
+        #coin img
+        self.coin_img = pg.image.load(path.join(self.img_dir, "coin_img.png")).convert_alpha()   
+        #resize                                                          
+        self.coin_img = pg.transform.scale(self.coin_img, (50, 50))
+        #draw coin text
+        self.draw_text(f"{self.player.coins}", 32, YELLOW, 100, 625, "Trebuchet MS")
+        #draws it on screen w/ x&y coordinates
+        self.screen.blit(self.coin_img, (25, 620))
+
+
+        #healthbar
+        #border part
+        pg.draw.rect(self.screen, "BLACK", (50, 692, PLAYER_HEALTHBAR_WIDTH * 1.2, PLAYER_HEALTHBAR_HEIGHT* 1.7))
+        #red part
+        pg.draw.rect(self.screen, "RED", (70, 700, PLAYER_HEALTHBAR_WIDTH, PLAYER_HEALTHBAR_HEIGHT))
+        #healthpart of healthbar
+        pg.draw.rect(self.screen, "GREEN", (70, 700, PLAYER_HEALTHBAR_WIDTH * (self.player.health / self.player.max_health), PLAYER_HEALTHBAR_HEIGHT))
+        #heart sprite
+        self.screen.blit(self.player.heart, (25, 688))
+        #health bar text
+        self.draw_text(f"{self.player.health}/{self.player.max_health}", 24, BLACK, 175, 697, "Trebuchet MS")
+
         # self.draw_text("Frames per second: " + str(floor(1/self.dt) ), 24, WHITE, WIDTH/2, HEIGHT/4)
         # self.draw_text(f"Coins:{self.player.coins}", 24, WHITE, WIDTH/2, HEIGHT/7)
         # self.draw_text(f"Score:{self.score}", 24, WHITE, WIDTH/2, HEIGHT/8)

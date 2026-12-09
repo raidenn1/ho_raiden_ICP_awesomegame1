@@ -67,12 +67,18 @@ class Player(Sprite):
         self.load_images()
         # self.image = pg.Surface((0, 0))
         # self.image = self.spritesheet.get_image(0,0,TILESIZE * 2, TILESIZE *2)
+        
         # ----- ai help with line -----
         # convert alpha to help w/ transparency
         self.image = pg.image.load(path.join(self.game.img_dir, "top_down_character.png")).convert_alpha()
         #resize
         self.image = pg.transform.smoothscale(self.image, (96, 72))
         # -----------------
+
+        #player heart sprite
+        self.heart = pg.image.load(path.join(self.game.img_dir, "heart.png")).convert_alpha()
+        self.heart = pg.transform.scale(self.heart, (50, 50))
+
         # self.image.set_colorkey(ORANGE)
         self.rect = self.image.get_rect()
         self.base_player_image = self.image
@@ -89,6 +95,7 @@ class Player(Sprite):
         self.health = 100
         self.max_health = 100
         self.last_hit = 0
+        self.coins = 500
         print('player instantiated')
         # print(self.vel)   
         
@@ -159,10 +166,13 @@ class Player(Sprite):
         else:
             self.shoot = False
 
-  
-        if self.vel.x != 0 and self.vel.y !=0:
-            self.vel *= 0.7071
-            # self.vel.normalize()
+ 
+        #length checks whether if we have any acceleration input
+        if self.acc.length() > 0:
+            #makes acceleration vector exactly 1 while keeping its direction
+            #prevents while moving diagnally to speed up
+            self.acc = self.acc.normalize() * PLAYER_ACC
+            
 
     def is_shooting(self):
         # update() also repeatedly decreasing cooldown
@@ -309,6 +319,7 @@ class Bullet(Sprite):
             for hit in hits:
                 hit.take_damage(self.damage)
                 self.kill()
+                self.game.player.coins += 15
                 break
 
 
@@ -355,8 +366,8 @@ class Camera:
                     # if 500ms stop damage text
                 if pg.time.get_ticks() - sprite.damage_time >= 500:
                     sprite.damage_image = None
-            
-               
+
+                          
 class Particle(Sprite):
     def __init__(self, game, x, y):
         self.groups = game.all_sprites, game.all_particles
@@ -389,8 +400,7 @@ class Particle(Sprite):
 class Coin(Sprite):
     def __init__(self, game, x, y):
         self.groups = game.all_sprites, game.all_coins
-        Sprite.__init__(self, self.groups)
-        self.game = game
+        Sprite.__init__(self, self.groups)     
         self.image = pg.Surface((TILESIZE, TILESIZE))
         pg.draw.circle(self.image, (YELLOW), (16, 16), 16)
         self.rect = self.image.get_rect()
