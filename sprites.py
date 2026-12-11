@@ -120,6 +120,7 @@ class Player(Sprite):
             self.last_hit = current_time            
 
 
+
     def player_rotation(self):
         #gets the position of mouse
         self.mouse_coords = pg.mouse.get_pos()
@@ -339,7 +340,9 @@ class Camera:
     def custom_draw(self):
         #make the camera follow the player by calculating how far camera moved
         #also relative to world
-        #followed Youtube video that covered this in a similar game
+        #followed Youtube video that covered this in a identical game
+        #https://www.youtube.com/watch?v=IhJCpya_FW8&t=761s
+        # 1:00 - 7:10
         self.offset.x = self.game.player.rect.centerx - WIDTH // 2
         self.offset.y = self.game.player.rect.centery - HEIGHT // 2
 

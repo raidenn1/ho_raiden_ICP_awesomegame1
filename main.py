@@ -60,6 +60,22 @@ FREEDOM: You can move freely, dodge the zombies, and shoot them
 # new hud -- Half Done
 
 
+
+
+# Dylan's Review
+# 1. Add a Shop with Coins
+# 2. Show invincibility animation
+# 3. Make clear when zombies spawn
+
+# Nathan's Review
+# 1. Regenerate Health
+# 2. Fix player Health
+# 3. Every couple Rounds spawn boss
+# 4. Different variation of zombies
+# 5. Change Map
+# 6. Add Armor
+
+
 #game engine starting
 class Game:
     # provides first attributes of the class
@@ -273,7 +289,8 @@ class Game:
         #will fix this up to be a little more smoother
         if self.round_active == False:
             self.start_round()
-
+        for mob in self.all_mobs:
+            mob.max_health += 15
 
     def zombie_spawning(self):
         #if the round is active
