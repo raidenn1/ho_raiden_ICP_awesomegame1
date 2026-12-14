@@ -99,6 +99,12 @@ class Game:
         self.zombies_alive = 0
         self.round_active = False
         self.next_round_time = 0
+        self.round_cooldown = False
+        self.round_cooldown_start = 0
+        #self in shop is True
+        #draw the screen, if false draw game
+        self.in_shop = False
+
         
     # responsible for images, audio, and things for use
     def load_data(self, map):
@@ -111,7 +117,6 @@ class Game:
         self.map_img_rect = self.map_img.get_rect(topleft=(0, 0))
         self.pickup_snd = pg.mixer.Sound(path.join(self.snd_dir, "completetask_0.mp3"))
         self.map = Map(path.join(self.game_dir, map))
-
         try:
             with open(self.game_save_file, 'x', encoding="utf-8") as file:
                 file.write("hello world!")
@@ -178,7 +183,17 @@ class Game:
 
                 if self.playing:
                     self.playing = False
-                self.running = False
+                    self.running = False
+            #if player presses key
+            if event.type == pg.KEYDOWN:
+
+            #only able to open shop during round cooldown
+                if event.key == pg.K_e and self.round_cooldown:
+                    self.in_shop = True
+
+            #close shop
+                if event.key == pg.K_ESCAPE:
+                    self.in_shop = False    
     #learned default parameters very useful
     def draw_text(self, text, size, color, x, y, font="arial"):
         # gets the font from the computer
@@ -201,10 +216,29 @@ class Game:
         #zombies spawning
         self.zombie_spawning()
         self.all_sprites.update()
-        
 
-    # draws FPS on screen
-    def draw(self):
+    #draw shop
+    def draw_shop(self):
+            self.draw_game()
+
+            #Transparent black overlay from google search
+            overlay = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
+            overlay.fill((0, 0, 0, 75))
+            self.screen.blit(overlay, (0, 0))
+
+            #text for UI
+            self.draw_text("SURVIVOR SHOP", 50, WHITE, WIDTH // 2, 60, "Trebuchet MS")
+
+            self.draw_text(f"Coins: {self.player.coins}", 32, YELLOW, WIDTH // 2, 140, "Trebuchet MS")
+
+            self.draw_text("Press ESC to close", 24, WHITE, WIDTH // 2, HEIGHT - 60, "Trebuchet MS")
+
+            
+
+    
+
+    # draws game
+    def draw_game(self):
         # this order matters -- first things are on the bottom because they are the 'first' to be drawn
         # the last lines in this method are drawn on top or last
         self.screen.fill(BLACK)
@@ -245,9 +279,30 @@ class Game:
         # self.draw_text(f"Coins:{self.player.coins}", 24, WHITE, WIDTH/2, HEIGHT/7)
         # self.draw_text(f"Score:{self.score}", 24, WHITE, WIDTH/2, HEIGHT/8)
         # self.draw_text(f"High Score:{self.high_score}", 24, WHITE, WIDTH/2, HEIGHT/12)
-        pg.display.flip()
 
-    
+        #round cooldown
+        if self.round_cooldown:
+            #remaining time
+            elapsed_time = pg.time.get_ticks() - self.round_cooldown_start
+            #displays 15 seconds
+            countdown = 15 - (elapsed_time // 1000)
+            #text for round cooldown
+            self.draw_text(f"Next Round: {countdown}", 36, DARK_RED, 200, 50, "Trebuchet MS")
+
+
+       
+
+    def draw(self):
+        #choose which display to select
+        #if player is able to select shop draw it
+        if self.in_shop:
+            self.draw_shop()
+        #auto selects game
+        else:
+            self.draw_game()
+
+        #updates display
+        pg.display.flip()
 
     def start_round(self):
         #makes roud higher
@@ -258,6 +313,8 @@ class Game:
         #-check round to not start another
         self.round_active = True
         print(self.round_number)
+        #zombie health increases eahc round
+        self.zombie_health = ZOMBIE_HEALTH + (self.round_number - 1) * 15
         
     #Increase round number
     #Determine how many zombies this round has
@@ -285,12 +342,23 @@ class Game:
         #if there are no zombies turn off round
         if self.zombies_alive == 0 and self.zombies_to_spawn == 0 and self.round_active:
             self.round_active = False
-        #if round is not active start another
-        #will fix this up to be a little more smoother
-        if self.round_active == False:
-            self.start_round()
-        for mob in self.all_mobs:
-            mob.max_health += 15
+            #when all zombies die cooldown starts
+            self.round_cooldown = True
+            self.round_cooldown_start = pg.time.get_ticks()
+
+
+        #check cooldown
+        if self.round_cooldown:
+            elapsed_time = pg.time.get_ticks() - self.round_cooldown_start
+
+        #if 5 seconds goes by turn off cooldown and start round
+            if elapsed_time >= 15000:
+                self.round_cooldown = False
+                self.in_shop = False
+                self.start_round()
+
+
+     
 
     def zombie_spawning(self):
         #if the round is active

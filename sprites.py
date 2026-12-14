@@ -370,6 +370,8 @@ class Camera:
                 if pg.time.get_ticks() - sprite.damage_time >= 500:
                     sprite.damage_image = None
 
+
+
                           
 class Particle(Sprite):
     def __init__(self, game, x, y):
@@ -451,8 +453,9 @@ class Mob(Sprite):
         self.last_update = 0
         self.current_frame = 0
         self.hit_rect = MOB_HIT_RECT
-        self.health = ZOMBIE_HEALTH
-        self.max_health = ZOMBIE_HEALTH
+        #ai debug
+        self.health = game.zombie_health
+        self.max_health = game.zombie_health
         self.damage_image = None
         self.damage_time = 0
         self.zombie_dmg = ZOMBIE_DMG
@@ -504,7 +507,10 @@ class Mob(Sprite):
                     # print("Zombie nearby!")
                     direction = self.pos - mob.pos
                     #makes vector length = to 1 keeping same direction
-                    direction = direction.normalize()
+                    # if b/c it would normalize 0
+                    # ai debug
+                    if direction.length() > 0:
+                        direction = direction.normalize()
                     self.vel += direction * SEPARATION_FORCE
 
                     
