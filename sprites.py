@@ -98,6 +98,11 @@ class Player(Sprite):
         self.coins = 500
         print('player instantiated')
         # print(self.vel)   
+
+        #weapons
+        self.damage = 25
+        self.bullet_speed = 12
+        self.shoot_rate = 20
         
     # in progress   
     def take_damage(self, zombie_dmg):
@@ -162,8 +167,8 @@ class Player(Sprite):
 
         # left click & space = shoot 
         if pg.mouse.get_pressed() == (1, 0, 0) or keys[pg.K_SPACE]:
-            self.shoot = True
             self.is_shooting()
+            self.shoot = True
         else:
             self.shoot = False
 
@@ -178,11 +183,48 @@ class Player(Sprite):
     def is_shooting(self):
         # update() also repeatedly decreasing cooldown
         if self.shoot_cooldown == 0:
-            self.shoot_cooldown = SHOOT_COOLDOWN
-            spawn_bullet_pos = self.pos
-            #instantiates it tuples for x &y values
-            self.bullet = Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle)
-          
+            # self.shoot_cooldown = SHOOT_COOLDOWN
+            # spawn_bullet_pos = self.pos
+            # #instantiates it tuples for x &y values
+            # self.bullet = Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle)
+
+            # self.change_weapon()
+            # self.shoot_cooldown = self.shoot_rate
+
+            if self.game.weapon == "pistol":
+                # self.shoot_pistol()
+                self.damage = 25
+                self.bullet_speed = 12
+                self.shoot_rate = 20
+
+            elif self.game.weapon == "shotgun":
+                # self.shoot_shotgun()
+                self.damage = 12
+                self.bullet_speed = 10
+                self.shoot_rate = 50
+                
+            elif self.game.weapon == "rifle":
+                # self.shoot_rifle()
+                self.damage = 15
+                self.bullet_speed = 15
+                self.shoot_rate = 7
+
+            elif self.game.weapon == "sniper":
+                # self.shoot_sniper()
+                self.damage = 75
+                self.bullet_speed = 20
+                self.shoot_rate = 70
+
+            self.shoot_cooldown = self.shoot_rate
+
+            if self.game.weapon == "pistol":
+                self.shoot_pistol()
+            if self.game.weapon == "shotgun":
+                self.shoot_shotgun()
+            if self.game.weapon == "rifle":
+                self.shoot_rifle()
+            if self.game.weapon == "sniper":
+                self.shoot_sniper()
     
 # gets the ticks to refresh the image making animation
     def animate(self):
@@ -211,6 +253,28 @@ class Player(Sprite):
     #                         self.spritesheet.get_image(TILESIZE,0,TILESIZE, TILESIZE)
     #                         ]
 
+
+    def shoot_pistol(self):
+        spawn_bullet_pos = self.pos
+        Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle)
+
+    
+    def shoot_shotgun(self):
+
+        Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle - 15)
+        Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle - 7)      
+        Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle)
+        Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle + 7)
+        Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle + 15)
+
+    def shoot_rifle(self):
+        pass
+
+    def shoot_sniper(self):
+        pass
+
+
+    
     def update(self):
         self.acc = vec(0,0)
         self.get_keys()
@@ -283,9 +347,9 @@ class Bullet(Sprite):
         self.x = x
         self.y = y
 
-        self.damage = DAMAGE
+        self.damage = self.game.player.damage
 
-        self.speed = BULLET_SPEED
+        self.speed = self.game.player.bullet_speed
         #youtube for the math
 
     
@@ -297,9 +361,9 @@ class Bullet(Sprite):
         angle_rad = math.radians(self.angle)
 
         #where to move horizontal velocity
-        self.x_vel = math.cos(angle_rad) * BULLET_SPEED
+        self.x_vel = math.cos(angle_rad) * self.speed
         #where to move vertical velocity
-        self.y_vel = math.sin(angle_rad) * BULLET_SPEED
+        self.y_vel = math.sin(angle_rad) * self.speed
 
     def bullet_movement(self):
         #actually shoots the bullets by adding the value of x & y
@@ -400,7 +464,8 @@ class Particle(Sprite):
         self.rect.x = self.pos.x
         self.rect.y = self.pos.y
 
-      
+
+
 
 class Coin(Sprite):
     def __init__(self, game, x, y):

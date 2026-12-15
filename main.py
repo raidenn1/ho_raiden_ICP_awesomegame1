@@ -104,6 +104,7 @@ class Game:
         #self in shop is True
         #draw the screen, if false draw game
         self.in_shop = False
+        self.weapon = "pistol"
 
         
     # responsible for images, audio, and things for use
@@ -193,7 +194,22 @@ class Game:
 
             #close shop
                 if event.key == pg.K_ESCAPE:
-                    self.in_shop = False    
+                    self.in_shop = False   
+
+            # shop items for purchase
+            if event.type == pg.KEYDOWN:
+
+                if event.key == pg.K_1:
+                    self.buy_weapon("pistol", 0)
+
+                if event.key == pg.K_2:
+                    self.buy_weapon("shotgun", 200)
+
+                if event.key == pg.K_3:
+                    self.buy_weapon("rifle", 350)
+
+                if event.key == pg.K_4:
+                    self.buy_weapon("sniper", 500) 
     #learned default parameters very useful
     def draw_text(self, text, size, color, x, y, font="arial"):
         # gets the font from the computer
@@ -285,12 +301,20 @@ class Game:
             #remaining time
             elapsed_time = pg.time.get_ticks() - self.round_cooldown_start
             #displays 15 seconds
-            countdown = 15 - (elapsed_time // 1000)
+            countdown = 10 - (elapsed_time // 1000)
             #text for round cooldown
             self.draw_text(f"Next Round: {countdown}", 36, DARK_RED, 200, 50, "Trebuchet MS")
 
-
-       
+        #weapon display
+        self.draw_text(f"Weapon: {self.weapon.capitalize()}", 32, WHITE, 850, 700, "Trebuchet MS")
+    #buy weapon function 
+    def buy_weapon(self, weapon, cost):
+        if self.player.coins >= cost:
+            self.player.coins -= cost
+            self.weapon = weapon
+            print("Weapon purchased!")
+        else:
+            print("Not enough coins!")
 
     def draw(self):
         #choose which display to select
@@ -352,7 +376,7 @@ class Game:
             elapsed_time = pg.time.get_ticks() - self.round_cooldown_start
 
         #if 5 seconds goes by turn off cooldown and start round
-            if elapsed_time >= 15000:
+            if elapsed_time >= 10000:
                 self.round_cooldown = False
                 self.in_shop = False
                 self.start_round()
