@@ -106,6 +106,9 @@ class Game:
         self.in_shop = False
         self.weapon = "pistol"
 
+        #delay in beggning of game
+        self.start_delay = True
+        self.start_timer = pg.time.get_ticks()
         
     # responsible for images, audio, and things for use
     def load_data(self, map):
@@ -161,7 +164,7 @@ class Game:
     # core game engine to keep running
     def run(self):
         #starts round 1
-        self.start_round()
+        # self.start_round()
         self.playing = True
         while self.playing:
             # self.screen.blit(self.player.image, self.player.rect)
@@ -233,6 +236,7 @@ class Game:
         #zombies spawning
         self.zombie_spawning()
         self.all_sprites.update()
+        self.check_start()
 
     #draw shop
     def draw_shop(self):
@@ -309,6 +313,10 @@ class Game:
         self.screen.blit(self.coin_img, (25, 620))
 
 
+        #tutorial text
+        self.draw_text(f"WASD to move", 18, WHITE, 500, 700, "Consolas")
+        self.draw_text(f"SPACE/CLICK to shoot", 18, WHITE, 500, 715, "Consolas")
+
         #healthbar
         #border part
         pg.draw.rect(self.screen, "BLACK", (50, 692, PLAYER_HEALTHBAR_WIDTH * 1.2, PLAYER_HEALTHBAR_HEIGHT* 1.7))
@@ -320,20 +328,17 @@ class Game:
         self.screen.blit(self.player.heart, (25, 688))
         #health bar text
         self.draw_text(f"{self.player.health}/{self.player.max_health}", 24, BLACK, 175, 697, "Trebuchet MS")
-
+        
         # self.draw_text("Frames per second: " + str(floor(1/self.dt) ), 24, WHITE, WIDTH/2, HEIGHT/4)
         # self.draw_text(f"Coins:{self.player.coins}", 24, WHITE, WIDTH/2, HEIGHT/7)
         # self.draw_text(f"Score:{self.score}", 24, WHITE, WIDTH/2, HEIGHT/8)
         # self.draw_text(f"High Score:{self.high_score}", 24, WHITE, WIDTH/2, HEIGHT/12)
 
-        #round cooldown
-        if self.round_cooldown:
-            #remaining time
-            elapsed_time = pg.time.get_ticks() - self.round_cooldown_start
-            #displays 15 seconds
-            countdown = 10 - (elapsed_time // 1000)
-            #text for round cooldown
-            self.draw_text(f"Next Round: {countdown}", 36, DARK_RED, 200, 50, "Trebuchet MS")
+        #10 second start before game
+        if self.start_delay:
+            elapsed_time = pg.time.get_ticks() - self.start_timer
+            countdown = 15 - (elapsed_time // 1000)
+            self.draw_text(f"GAME STARTING IN: {countdown}", 36, WHITE, 500, 300, "Trebuchet MS")
 
         #weapon display
         self.draw_text(f"Weapon: {self.weapon.capitalize()}", 32, WHITE, 850, 700, "Trebuchet MS")
@@ -394,7 +399,7 @@ class Game:
 
     def check_round(self):
         #if there are no zombies turn off round
-        if self.zombies_alive == 0 and self.zombies_to_spawn == 0 and self.round_active:
+        if self.zombies_alive == 0 and self.zombies_to_spawn == 0 and self.round_active and not self.start_delay:
             self.round_active = False
             #when all zombies die cooldown starts
             self.round_cooldown = True
@@ -411,9 +416,16 @@ class Game:
                 self.in_shop = False
                 self.start_round()
 
+    # 10 second start delay  
+    def check_start(self):
+        if self.start_delay:
+            elapsed_time = pg.time.get_ticks() - self.start_timer
 
-     
+            if elapsed_time >= 15000:
+                self.start_delay = False
+                self.start_round()
 
+              
     def zombie_spawning(self):
         #if the round is active
         if self.round_active:
