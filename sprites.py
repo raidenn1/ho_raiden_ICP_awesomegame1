@@ -191,6 +191,8 @@ class Player(Sprite):
             # self.change_weapon()
             # self.shoot_cooldown = self.shoot_rate
 
+
+            #each bullet settings
             if self.game.weapon == "pistol":
                 # self.shoot_pistol()
                 self.damage = 25
@@ -211,12 +213,15 @@ class Player(Sprite):
 
             elif self.game.weapon == "sniper":
                 # self.shoot_sniper()
-                self.damage = 75
+                self.damage = 125
                 self.bullet_speed = 20
                 self.shoot_rate = 70
 
+            #sets the cooldown for each weapon
             self.shoot_cooldown = self.shoot_rate
 
+            #depending on the weapon
+            #use that function to make each gun
             if self.game.weapon == "pistol":
                 self.shoot_pistol()
             if self.game.weapon == "shotgun":
@@ -254,13 +259,20 @@ class Player(Sprite):
     #                         ]
 
 
+    #spawn bullet pos stores player position
+    #Bullet creates the bullet
+    #angle tells where to shoot
     def shoot_pistol(self):
         spawn_bullet_pos = self.pos
         Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle)
 
-    
-    def shoot_shotgun(self):
 
+    #5 different bullets
+    #each one at different angle to do a different spread
+    #Ai help with finding angle on each bullet    
+    def shoot_shotgun(self):
+        spawn_bullet_pos = self.pos
+        #each bullet goes into > spread
         Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle - 15)
         Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle - 7)      
         Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle)
@@ -268,10 +280,12 @@ class Player(Sprite):
         Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle + 15)
 
     def shoot_rifle(self):
-        pass
+        spawn_bullet_pos = self.pos
+        Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle)
 
     def shoot_sniper(self):
-        pass
+        spawn_bullet_pos = self.pos
+        Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle)
 
 
     
@@ -302,7 +316,7 @@ class Player(Sprite):
         self.hit_rect.centery = self.pos.y
         collide_with_walls(self, self.game.all_walls, 'y')
         self.rect.center = self.hit_rect.center
-
+        #shoot cooldown reducing
         if self.shoot_cooldown > 0:
             self.shoot_cooldown -= 1
 
@@ -347,8 +361,9 @@ class Bullet(Sprite):
         self.x = x
         self.y = y
 
+        #copies damage
         self.damage = self.game.player.damage
-
+        #copies speed from player class
         self.speed = self.game.player.bullet_speed
         #youtube for the math
 

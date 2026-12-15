@@ -56,8 +56,8 @@ FREEDOM: You can move freely, dodge the zombies, and shoot them
 # add real progression
 # add mini boss zombies
 # new map version 2
-# designated zombie spawns
-# new hud -- Half Done
+# designated zombie spawns 
+# new hud -- Done
 
 
 
@@ -189,7 +189,8 @@ class Game:
             if event.type == pg.KEYDOWN:
 
             #only able to open shop during round cooldown
-                if event.key == pg.K_e and self.round_cooldown:
+                if event.key == pg.K_e:
+                # and self.round_cooldown:
                     self.in_shop = True
 
             #close shop
@@ -203,13 +204,13 @@ class Game:
                     self.buy_weapon("pistol", 0)
 
                 if event.key == pg.K_2:
-                    self.buy_weapon("shotgun", 200)
+                    self.buy_weapon("shotgun", 1800)
 
                 if event.key == pg.K_3:
-                    self.buy_weapon("rifle", 350)
+                    self.buy_weapon("rifle", 1800)
 
                 if event.key == pg.K_4:
-                    self.buy_weapon("sniper", 500) 
+                    self.buy_weapon("sniper", 2400) 
     #learned default parameters very useful
     def draw_text(self, text, size, color, x, y, font="arial"):
         # gets the font from the computer
@@ -239,7 +240,7 @@ class Game:
 
             #Transparent black overlay from google search
             overlay = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
-            overlay.fill((0, 0, 0, 75))
+            overlay.fill((0, 0, 0, 150))
             self.screen.blit(overlay, (0, 0))
 
             #text for UI
@@ -249,6 +250,35 @@ class Game:
 
             self.draw_text("Press ESC to close", 24, WHITE, WIDTH // 2, HEIGHT - 60, "Trebuchet MS")
 
+            #weapons -- Pistol
+            self.draw_text("Pistol $0", 32, WHITE, 175, 80, "Trebuchet MS")
+            self.draw_text("Stats:", 24, WHITE, 95, 120, "Trebuchet MS")
+            self.draw_text("DMG 25 / SPEED 12 / RATE 20", 20, WHITE, 195, 145, "Trebuchet MS")
+            self.draw_text("Press 1 to buy", 20, WHITE, 180, 170, "Trebuchet MS")
+
+            #values +30, +25,+25
+           
+            #shotgun
+            self.draw_text("Shotgun $1800", 32, WHITE, 200, 230, "Trebuchet MS")
+            self.draw_text("Stats:", 24, WHITE, 95, 260, "Trebuchet MS")
+            self.draw_text("DMG 12 / SPEED 10 / RATE 50", 20, WHITE, 195, 285, "Trebuchet MS")
+            self.draw_text("Press 2 to buy", 20, WHITE, 180, 310, "Trebuchet MS")
+            
+           
+            #rifle
+            self.draw_text("Rifle $1800", 32, WHITE, 200, 370, "Trebuchet MS")
+            self.draw_text("Stats:", 24, WHITE, 95, 400, "Trebuchet MS")
+            self.draw_text("DMG 15 / SPEED 15 / RATE 7", 20, WHITE, 190, 425, "Trebuchet MS")
+            self.draw_text("Press 3 to buy", 20, WHITE, 180, 450, "Trebuchet MS")
+            
+            #sniper
+            self.draw_text("Sniper $2400", 32, WHITE, 200, 510, "Trebuchet MS")
+            self.draw_text("Stats:", 24, WHITE, 95, 540, "Trebuchet MS")
+            self.draw_text("DMG 125 / SPEED 20 / RATE 70", 20, WHITE, 195, 565, "Trebuchet MS")
+            self.draw_text("Press 3 to buy", 20, WHITE, 180, 590, "Trebuchet MS")
+            
+            
+           
             
 
     
