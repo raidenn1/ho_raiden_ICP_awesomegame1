@@ -109,14 +109,30 @@ class Game:
         #delay in beggning of game
         self.start_delay = True
         self.start_timer = pg.time.get_ticks()
-        
+
+
+        #game over screen
+        self.game_over = False
+        self.damage_dealt = 0
+        self.zombies_killed = 0
+
+
+        #asked Ai to help reduce lag when in my shop
+        #bc there is a lot of text that is used
+        #creating a font dictionary will stop every time I draw text creating a new object
+        self.fonts = {}
+
     # responsible for images, audio, and things for use
     def load_data(self, map):
         self.game_dir = path.dirname(__file__)
         self.game_save_file = path.join(self.game_dir, "highscore.txt")
-        
         self.img_dir = path.join(self.game_dir, 'images')
         self.snd_dir = path.join(self.game_dir, 'audio')
+
+        self.coin_img = pg.image.load(path.join(self.img_dir, "coin_img.png")).convert_alpha()   
+        #resize                                                          
+        self.coin_img = pg.transform.scale(self.coin_img, (50, 50))
+        
         self.map_img = pg.image.load(path.join(self.img_dir, "Map_Vers1.png")).convert()
         self.map_img_rect = self.map_img.get_rect(topleft=(0, 0))
         self.pickup_snd = pg.mixer.Sound(path.join(self.snd_dir, "completetask_0.mp3"))
@@ -213,13 +229,42 @@ class Game:
                     self.buy_weapon("rifle", 1800)
 
                 if event.key == pg.K_4:
-                    self.buy_weapon("sniper", 2400) 
+                    self.buy_weapon("sniper", 2400)
+
+                if event.key == pg.K_5:
+                    self.buy_health() 
     #learned default parameters very useful
     def draw_text(self, text, size, color, x, y, font="arial"):
+
+        #used ai for prompting bc when in shop there is a bunch of text that creates more and more fonts that lag my game
+        #font caching
+        #creates tuple of font name & size
+        #we use this for same fonts but diff sizes
+        #creates font object and saves into dictionary 
+        # *** my previous font method was to keep making it instead of resuing it which made lag
+        key = (font, size)
+
+        #this goes back to our dictionary to check if we have it
+        if key not in self.fonts:
+            #finds font on my surface
+            font_name = pg.font.match_font(font)
+            #creates font  object and saves to dictionary
+            self.fonts[key] = pg.font.Font(font_name, size)
+
+        #instead of creating more and more font objects we use one now 
+        #retrieves font
+        font = self.fonts[key]
+
+
+
         # gets the font from the computer
-        font_name = pg.font.match_font(font)
-        # creates the actual font that will be used
-        font = pg.font.Font(font_name, size)
+
+        # font_name = pg.font.match_font(font)
+
+        # # creates the actual font that will be used
+
+        # font = pg.font.Font(font_name, size)
+
         # creates something that pygame can actually use to draw
         text_surface = font.render(text, True, color)
         # creates a rectangle around the text that can keep track
@@ -231,13 +276,43 @@ class Game:
 
     # updates all sprites
     def update(self):
+        #if the game is over
+        #return immediately exits the game ending into a frozen stop
+        #freezes update and keeps draw to keep backgroudn
+        if self.game_over:
+            return
+
         #constantly checking if a round is active
         self.check_round()
         #zombies spawning
         self.zombie_spawning()
         self.all_sprites.update()
         self.check_start()
+        if self.player.health <= 0:
+            self.game_over = True
 
+    def draw_game_over(self):
+        #draws the game behind the overlay
+        self.draw_game()
+
+        #transparent black overlay
+        overlay = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
+        overlay.fill((0, 0, 0, 180))
+        self.screen.blit(overlay, (0, 0))
+
+        #game over title
+        self.draw_text("GAME OVER", 65, RED, WIDTH // 2, 100, "Trebuchet MS")
+
+        #game statistics
+        self.draw_text(f"Round Reached: {self.round_number}", 32, WHITE, WIDTH // 2, 250, "Trebuchet MS")
+        self.draw_text(f"Damage Dealt: {self.damage_dealt}", 32, WHITE, WIDTH // 2, 310, "Trebuchet MS")
+        self.draw_text(f"Zombies Killed: {self.zombies_killed}", 32, WHITE, WIDTH // 2, 370, "Trebuchet MS")
+
+        #instructions
+        self.draw_text("Thanks for playing!", 24, WHITE, WIDTH // 2, 450, "Trebuchet MS")
+        self.draw_text("Created By: Raiden Ho", 18, WHITE, WIDTH // 2, 500, "Trebuchet MS")
+        
+    
     #draw shop
     def draw_shop(self):
             self.draw_game()
@@ -280,6 +355,9 @@ class Game:
             self.draw_text("Stats:", 24, WHITE, 95, 540, "Trebuchet MS")
             self.draw_text("DMG 125 / SPEED 20 / RATE 70", 20, WHITE, 195, 565, "Trebuchet MS")
             self.draw_text("Press 3 to buy", 20, WHITE, 180, 590, "Trebuchet MS")
+
+            self.draw_text("Health +25 ($300)", 32, GREEN, 200, 650, "Trebuchet MS")
+            self.draw_text("Press 5 to buy", 20, WHITE, 180, 685, "Trebuchet MS")
             
             
            
@@ -304,9 +382,9 @@ class Game:
 
         #coins
         #coin img
-        self.coin_img = pg.image.load(path.join(self.img_dir, "coin_img.png")).convert_alpha()   
-        #resize                                                          
-        self.coin_img = pg.transform.scale(self.coin_img, (50, 50))
+        # self.coin_img = pg.image.load(path.join(self.img_dir, "coin_img.png")).convert_alpha()   
+        # #resize                                                          
+        # self.coin_img = pg.transform.scale(self.coin_img, (50, 50))
         #draw coin text
         self.draw_text(f"{self.player.coins}", 32, YELLOW, 100, 625, "Trebuchet MS")
         #draws it on screen w/ x&y coordinates
@@ -337,8 +415,14 @@ class Game:
         #10 second start before game
         if self.start_delay:
             elapsed_time = pg.time.get_ticks() - self.start_timer
-            countdown = 15 - (elapsed_time // 1000)
+            countdown = 1 - (elapsed_time // 1000)
             self.draw_text(f"GAME STARTING IN: {countdown}", 36, WHITE, 500, 300, "Trebuchet MS")
+
+        if self.round_cooldown:
+            elapsed_time = pg.time.get_ticks() - self.round_cooldown_start
+            countdown = 10 - (elapsed_time // 1000)
+            self.draw_text(f"NEXT ROUND IN: {countdown}", 36, WHITE, 800, 150, "Trebuchet MS")
+            self.draw_text(f"Press E to visit Shop", 24, WHITE, 800, 190, "Trebuchet MS")
 
         #weapon display
         self.draw_text(f"Weapon: {self.weapon.capitalize()}", 32, WHITE, 850, 700, "Trebuchet MS")
@@ -351,14 +435,32 @@ class Game:
         else:
             print("Not enough coins!")
 
+    def buy_health(self):
+        if self.player.coins >= 300 and self.player.health < self.player.max_health:
+            self.player.coins -= 300
+
+            self.player.health += 25
+
+        # Prevent health from going over maximum
+            self.player.health = min(self.player.health, self.player.max_health)
+
+            print("Health purchased!")
+
+        else:
+            print("Not enough coins or health is already full!")
+
     def draw(self):
         #choose which display to select
         #if player is able to select shop draw it
-        if self.in_shop:
-            self.draw_shop()
+        if self.game_over:
+            self.draw_game_over()
         #auto selects game
+        elif self.in_shop:
+            self.draw_shop()
+
         else:
             self.draw_game()
+        
 
         #updates display
         pg.display.flip()
@@ -421,7 +523,7 @@ class Game:
         if self.start_delay:
             elapsed_time = pg.time.get_ticks() - self.start_timer
 
-            if elapsed_time >= 15000:
+            if elapsed_time >= 1000:
                 self.start_delay = False
                 self.start_round()
 

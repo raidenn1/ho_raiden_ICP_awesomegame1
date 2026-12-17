@@ -397,6 +397,10 @@ class Bullet(Sprite):
         if hits:
             #for loop for taking damage
             for hit in hits:
+                #google ai for searching this code
+                #min collects the lowest value which in this case is the damage and not the remaining health
+                #min makes sure I dont count extra damage i did
+                self.game.damage_dealt += min(self.damage, hit.health)
                 hit.take_damage(self.damage)
                 self.kill()
                 self.game.player.coins += 15
@@ -561,6 +565,7 @@ class Mob(Sprite):
         if self.health <= 0:
             self.kill()
             self.game.zombies_alive -= 1
+            self.game.zombies_killed += 1
 
     # def can_take_damage(self, zombie_dmg):
     #     self.current_time = pg.time.get_ticks()
