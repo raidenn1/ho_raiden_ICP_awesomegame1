@@ -224,13 +224,13 @@ class Game:
                     self.buy_weapon("pistol", 0)
 
                 if event.key == pg.K_2:
-                    self.buy_weapon("shotgun", 1)
+                    self.buy_weapon("shotgun", 1800)
 
                 if event.key == pg.K_3:
-                    self.buy_weapon("rifle", 1)
+                    self.buy_weapon("rifle", 1800)
 
                 if event.key == pg.K_4:
-                    self.buy_weapon("sniper", 2)
+                    self.buy_weapon("sniper", 2400)
 
                 if event.key == pg.K_5:
                     self.buy_health() 
@@ -509,7 +509,7 @@ class Game:
         if self.player.coins >= self.player.bullet_speed_upgrade_cost:
             self.player.coins -= self.player.bullet_speed_upgrade_cost
             #speed is %10 increase
-            self.player.speed_multiplier *= 1.1
+            self.player.bullet_speed_multiplier *= 1.1
             #cost is exponential
             self.player.bullet_speed_upgrade_cost = int(self.player.bullet_speed_upgrade_cost * 1.5)
 
