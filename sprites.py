@@ -63,16 +63,31 @@ class Player(Sprite):
         self.groups = game.all_sprites
         Sprite.__init__(self, self.groups)
         self.game = game
-        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "top_down_character.png"))
-        self.load_images()
+        # self.spritesheet = Spritesheet(path.join(self.game.img_dir, "Player_Shotgun.png"))
+        # self.load_images()
         # self.image = pg.Surface((0, 0))
         # self.image = self.spritesheet.get_image(0,0,TILESIZE * 2, TILESIZE *2)
         
         # ----- ai help with line -----
         # convert alpha to help w/ transparency
-        self.image = pg.image.load(path.join(self.game.img_dir, "top_down_character.png")).convert_alpha()
+        # self.image = pg.image.load(path.join(self.game.img_dir, "Player_Shotgun.png")).convert_alpha()
         #resize
-        self.image = pg.transform.smoothscale(self.image, (96, 72))
+
+        #loads all possible player images
+        self.player_images = {"pistol": pg.image.load(path.join(self.game.img_dir, "Player_Pistol.png")).convert_alpha(),
+                            "shotgun": pg.image.load(path.join(self.game.img_dir, "Player_Shotgun.png")).convert_alpha(),
+                            "rifle": pg.image.load(path.join(self.game.img_dir, "Player_Rifle.png")).convert_alpha(),
+                            "sniper": pg.image.load(path.join(self.game.img_dir, "Player_Sniper.png")).convert_alpha()}
+
+
+        #set starting weapon
+        self.current_weapon = self.game.weapon
+        #normal just rescales image like earlier but makes sure its weapon
+        self.base_player_image = pg.transform.scale(self.player_images[self.current_weapon], (96, 72)
+)
+
+        # self.image = pg.transform.smoothscale(self.image, (96, 72))
+        self.image = self.base_player_image
         # -----------------
 
         #player heart sprite
@@ -81,7 +96,7 @@ class Player(Sprite):
 
         # self.image.set_colorkey(ORANGE)
         self.rect = self.image.get_rect()
-        self.base_player_image = self.image
+        # self.base_player_image = self.image
         self.hit_rect = PLAYER_HIT_RECT
         self.vel = vec(0,0)
         self.pos = vec(x*TILESIZE,y*TILESIZE)
@@ -103,7 +118,22 @@ class Player(Sprite):
         self.damage = 25
         self.bullet_speed = 12
         self.shoot_rate = 20
-        
+
+        #health buy
+        self.health_upgrade_cost = 300
+        self.health_upgrade_amount = 10
+
+        #damage buy
+        self.damage_multiplier = 1.0
+        self.damage_upgrade_cost = 600
+
+        #speed buy
+        self.speed_multiplier = 1.0
+        self.speed_upgrade_cost = 500
+
+        #bullet buy
+        self.bullet_speed_multiplier = 1.0
+        self.bullet_speed_upgrade_cost = 500
     # in progress   
     def take_damage(self, zombie_dmg):
         self.health -= zombie_dmg
@@ -216,7 +246,8 @@ class Player(Sprite):
                 self.damage = 125
                 self.bullet_speed = 20
                 self.shoot_rate = 70
-
+            #similar to health
+            self.damage = int(self.damage * self.damage_multiplier)
             #sets the cooldown for each weapon
             self.shoot_cooldown = self.shoot_rate
 
@@ -292,12 +323,28 @@ class Player(Sprite):
     def update(self):
         self.acc = vec(0,0)
         self.get_keys()
+
+        #if player current displayed weapon is different from weapon they have equipped
+        #change sprite
+        # != not equal to
+        #game weapon is equipped weapon
+        if self.current_weapon != self.game.weapon:
+            self.current_weapon = self.game.weapon
+            #updates stored weapon
+            self.base_player_image = pg.transform.scale(self.player_images[self.current_weapon], (96, 72))
         # self.animate()
         self.player_rotation()
         # print(self.rect.center)
         self.acc.x += self.vel.x * PLAYER_FRIC
         self.acc.y += self.vel.y * PLAYER_FRIC
         self.vel += self.acc
+        #self vel length checks movement speed
+        max_speed = PLAYER_SPEED * self.speed_multiplier
+
+        #player speed * multipler calculates max speed
+        if self.vel.length() > max_speed:
+            self.vel = self.vel.normalize() * max_speed
+
         self.rect.center = self.pos
         # self.pos += self.vel + 0.5 * self.acc
         hits = pg.sprite.spritecollide(self, self.game.all_coins, True)
@@ -364,7 +411,7 @@ class Bullet(Sprite):
         #copies damage
         self.damage = self.game.player.damage
         #copies speed from player class
-        self.speed = self.game.player.bullet_speed
+        self.speed = self.game.player.bullet_speed * self.game.player.bullet_speed_multiplier
         #youtube for the math
 
     
@@ -524,9 +571,13 @@ class Mob(Sprite):
         self.image = self.run_frames[0]
         # self.image = pg.transform.smoothscale(self.image, (200, 312))
         self.rect = self.image.get_rect()
-        self.speed = 1
-        self.vx, self.vy = 100,0
-        self.speed = 100
+
+        # self.speed = 1
+        # self.vx, self.vy = 100,0
+        # # self.speed = 100
+        #random speed
+        self.speed = randint(70, 150)
+
         self.vel = vec(0,0)
         self.pos = vec(x*TILESIZE,y*TILESIZE)
         self.x = x*TILESIZE
@@ -536,7 +587,7 @@ class Mob(Sprite):
         self.dir = "none"
         self.last_update = 0
         self.current_frame = 0
-        self.hit_rect = MOB_HIT_RECT
+        self.hit_rect = MOB_HIT_RECT.copy()
         #ai debug
         self.health = game.zombie_health
         self.max_health = game.zombie_health
@@ -598,8 +649,17 @@ class Mob(Sprite):
                         direction = direction.normalize()
                     self.vel += direction * SEPARATION_FORCE
 
-                    
-                
+            #noticed a bug before release
+            #similar to how player changed velocity while moving diagnally and copy pasted code
+            #zombie velocity vector being checked if its moving
+            # if self.vel.length() > 0:
+                #if moving the speed is reduced while keeping direction
+                # self.vel = self.vel.normalize() * self.speed
+
+            if self.vel.length() > self.speed:
+                self.vel = self.vel.normalize() * self.speed
+
+            #corrects diagnal movement and sepearation forces from moving in unpredictable ways
 
     def load_images(self):
             self.idle_frames = [self.spritesheet.get_image(ZOMBIE_WIDTH, ZOMBIE_HEIGHT, ZOMBIE_WIDTH, ZOMBIE_HEIGHT),
@@ -646,24 +706,36 @@ class Mob(Sprite):
                     # self.rect = self.image.get_rect()
                     self.rect.center = center
                     pass
-    # used auto complete by creating a chase method using pos vectors and obj as a parameter            
+    # used auto complete by creating a chase method using pos vectors and obj as a parameter 
+    #ai prompt for debugging accel
+    #min prevents positive velocity from exceeding self.speed
+    #max() prevents negative velocity         
     def chase(self, obj):
+        #instead of zombie immediately chasing at full speed
+        #this gradually builds up aka acceleration
+        #every time chase is called in update 5 is being added
+        #min is used bc it selects the smaller two numbers to prevent over max speed
         if self.pos.x < obj.pos.x:
-            self.vel.x = self.speed
+            self.vel.x = min(self.vel.x + 5, self.speed)
             self.dir = "right"
         elif self.pos.x > obj.pos.x:
-            self.vel.x = -self.speed
+            #ai prompt for debugging acceleration
+            #same thing for max prevents velocity smaller than -100
+            self.vel.x = max(self.vel.x - 5, -self.speed)
             self.dir = "left"
         else:
             self.vel.x = 0
 
         if self.pos.y < obj.pos.y:
-            self.vel.y = self.speed
+            self.vel.y = min(self.vel.y + 5, self.speed)
         elif self.pos.y > obj.pos.y:
-            self.vel.y = -self.speed
+            self.vel.y = max(self.vel.y - 5, -self.speed)
+        #chases player and accel by 5 to target
+        #my separation code from earlier also is preventing them to overlap
+    
         else:
             self.vel.y = 0
-
+    
     def update(self):
         if self.hit_rect.colliderect(self.game.player.hit_rect):
             self.game.player.can_take_damage(self.zombie_dmg)

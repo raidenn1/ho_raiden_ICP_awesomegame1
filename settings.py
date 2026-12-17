@@ -1,9 +1,9 @@
 import pygame as pg
 WIDTH = 1024
 HEIGHT = 768
-TITLE = "Best game evah!!!"
+TITLE = "Zombie Survival"
 TILESIZE = 32
-FPS = 60
+FPS = 80
 
 # colors
 BGCOLOR = (255, 100,100)
@@ -20,7 +20,7 @@ NAVY = (15, 23, 42)
 DARK_RED = (139, 0, 0)
 
 # player settings
-PLAYER_SPEED = 50
+PLAYER_SPEED = 175
 PLAYER_HIT_RECT = pg.Rect(0,0, TILESIZE-5, TILESIZE-5)
 PLAYER_FRIC = -0.5
 PLAYER_JUMP = 50
@@ -53,7 +53,7 @@ PLAYER_HEALTHBAR_WIDTH = 200
 PLAYER_HEALTHBAR_HEIGHT = 24
 
 #separation with zombies
-SEPARATION_FORCE = 200
+SEPARATION_FORCE = 100
 
 #round settings
 ROUND = 1

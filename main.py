@@ -205,7 +205,8 @@ class Game:
                     self.playing = False
                     self.running = False
             #if player presses key
-            if event.type == pg.KEYDOWN:
+            if event.type == pg.KEYDOWN: 
+            # and self.round_cooldown:
 
             #only able to open shop during round cooldown
                 if event.key == pg.K_e:
@@ -223,16 +224,28 @@ class Game:
                     self.buy_weapon("pistol", 0)
 
                 if event.key == pg.K_2:
-                    self.buy_weapon("shotgun", 1800)
+                    self.buy_weapon("shotgun", 1)
 
                 if event.key == pg.K_3:
-                    self.buy_weapon("rifle", 1800)
+                    self.buy_weapon("rifle", 1)
 
                 if event.key == pg.K_4:
-                    self.buy_weapon("sniper", 2400)
+                    self.buy_weapon("sniper", 2)
 
                 if event.key == pg.K_5:
                     self.buy_health() 
+
+                if event.key == pg.K_6:
+                    self.buy_health_upgrade()
+
+                if event.key == pg.K_7:
+                    self.buy_damage_upgrade()
+
+                if event.key == pg.K_8:
+                    self.buy_speed_upgrade()
+
+                if event.key == pg.K_9:
+                    self.buy_bullet_speed_upgrade()
     #learned default parameters very useful
     def draw_text(self, text, size, color, x, y, font="arial"):
 
@@ -319,7 +332,7 @@ class Game:
 
             #Transparent black overlay from google search
             overlay = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
-            overlay.fill((0, 0, 0, 150))
+            overlay.fill((0, 0, 0, 200))
             self.screen.blit(overlay, (0, 0))
 
             #text for UI
@@ -330,6 +343,7 @@ class Game:
             self.draw_text("Press ESC to close", 24, WHITE, WIDTH // 2, HEIGHT - 60, "Trebuchet MS")
 
             #weapons -- Pistol
+            self.draw_text("Weapons:", 32, RED, 175, 35, "Trebuchet MS")
             self.draw_text("Pistol $0", 32, WHITE, 175, 80, "Trebuchet MS")
             self.draw_text("Stats:", 24, WHITE, 95, 120, "Trebuchet MS")
             self.draw_text("DMG 25 / SPEED 12 / RATE 20", 20, WHITE, 195, 145, "Trebuchet MS")
@@ -354,17 +368,34 @@ class Game:
             self.draw_text("Sniper $2400", 32, WHITE, 200, 510, "Trebuchet MS")
             self.draw_text("Stats:", 24, WHITE, 95, 540, "Trebuchet MS")
             self.draw_text("DMG 125 / SPEED 20 / RATE 70", 20, WHITE, 195, 565, "Trebuchet MS")
-            self.draw_text("Press 3 to buy", 20, WHITE, 180, 590, "Trebuchet MS")
+            self.draw_text("Press 4 to buy", 20, WHITE, 180, 590, "Trebuchet MS")
 
-            self.draw_text("Health +25 ($300)", 32, GREEN, 200, 650, "Trebuchet MS")
-            self.draw_text("Press 5 to buy", 20, WHITE, 180, 685, "Trebuchet MS")
-            
-            
-           
-            
 
-    
+            #health
+            self.draw_text("Health +25 ($500)", 32, GREEN, WIDTH / 2, 180, "Trebuchet MS")
+            self.draw_text("Press 5 to buy", 20, WHITE, WIDTH / 2, 220, "Trebuchet MS")
+            
+            #health multipler 
+            self.draw_text("Multipliers:", 32, RED, 830, 30, "Trebuchet MS")
+            self.draw_text("Max Health +10", 32, GREEN, 830, 70, "Trebuchet MS")
+            self.draw_text(f"Cost: ${self.player.health_upgrade_cost}", 24, WHITE, 830, 110, "Trebuchet MS")
+            self.draw_text("Press 6 to buy", 20, WHITE, 830, 140, "Trebuchet MS")
 
+            #damage multipler
+            self.draw_text("Damage +10%", 32, GREEN, 830, 200, "Trebuchet MS")
+            self.draw_text(f"Cost: ${self.player.damage_upgrade_cost}",24, WHITE, 830, 240, "Trebuchet MS")
+            self.draw_text("Press 7 to buy", 20, WHITE, 830, 270, "Trebuchet MS")
+
+            #speed multipler
+            self.draw_text("Player Speed +10%", 32, GREEN, 830, 330, "Trebuchet MS")
+            self.draw_text(f"Cost: ${self.player.speed_upgrade_cost}",24, WHITE, 830, 370, "Trebuchet MS")
+            self.draw_text("Press 8 to buy", 20, WHITE, 830, 400, "Trebuchet MS")
+
+            #bullet speed multiplier
+            self.draw_text("Bullet Speed +10%", 32, GREEN, 830, 460, "Trebuchet MS")
+            self.draw_text(f"Cost: ${self.player.bullet_speed_upgrade_cost}",24, WHITE, 830, 500, "Trebuchet MS")
+            self.draw_text("Press 9 to buy", 20, WHITE, 830, 530, "Trebuchet MS")
+            
     # draws game
     def draw_game(self):
         # this order matters -- first things are on the bottom because they are the 'first' to be drawn
@@ -394,6 +425,7 @@ class Game:
         #tutorial text
         self.draw_text(f"WASD to move", 18, WHITE, 500, 700, "Consolas")
         self.draw_text(f"SPACE/CLICK to shoot", 18, WHITE, 500, 715, "Consolas")
+        self.draw_text(f"SURVIVE AS MANY WAVES", 18, WHITE, 500, 730, "Consolas")
 
         #healthbar
         #border part
@@ -415,12 +447,12 @@ class Game:
         #10 second start before game
         if self.start_delay:
             elapsed_time = pg.time.get_ticks() - self.start_timer
-            countdown = 1 - (elapsed_time // 1000)
+            countdown = 10 - (elapsed_time // 1000)
             self.draw_text(f"GAME STARTING IN: {countdown}", 36, WHITE, 500, 300, "Trebuchet MS")
 
         if self.round_cooldown:
             elapsed_time = pg.time.get_ticks() - self.round_cooldown_start
-            countdown = 10 - (elapsed_time // 1000)
+            countdown = 15 - (elapsed_time // 1000)
             self.draw_text(f"NEXT ROUND IN: {countdown}", 36, WHITE, 800, 150, "Trebuchet MS")
             self.draw_text(f"Press E to visit Shop", 24, WHITE, 800, 190, "Trebuchet MS")
 
@@ -436,18 +468,50 @@ class Game:
             print("Not enough coins!")
 
     def buy_health(self):
-        if self.player.coins >= 300 and self.player.health < self.player.max_health:
-            self.player.coins -= 300
+        if self.player.coins >= 500 and self.player.health < self.player.max_health:
+            self.player.coins -= 500
 
             self.player.health += 25
 
-        # Prevent health from going over maximum
+        #Prevent health from going over maximum
+        #min selects lowest value
             self.player.health = min(self.player.health, self.player.max_health)
 
-            print("Health purchased!")
+    def buy_damage_upgrade(self):
+        if self.player.coins >= self.player.damage_upgrade_cost:
+            self.player.coins -= self.player.damage_upgrade_cost
 
-        else:
-            print("Not enough coins or health is already full!")
+            #ncrease damage multiplier by 10%
+            self.player.damage_multiplier *= 1.1
+            #makes next purchase 50% more expensive
+            self.player.damage_upgrade_cost = int(self.player.damage_upgrade_cost * 1.5)
+            
+
+    def buy_health_upgrade(self):
+        if self.player.coins >= self.player.health_upgrade_cost:
+            self.player.coins -= self.player.health_upgrade_cost
+
+            #max health being added
+            self.player.max_health += self.player.health_upgrade_amount
+            self.player.health += self.player.health_upgrade_amount
+
+            #upgrade gets higher exponentially
+            self.player.health_upgrade_cost = int(self.player.health_upgrade_cost * 1.5)
+
+    def buy_speed_upgrade(self):
+        if self.player.coins >= self.player.speed_upgrade_cost:
+            self.player.coins -= self.player.speed_upgrade_cost
+            #10% increase
+            self.player.speed_multiplier *= 1.1
+            self.player.speed_upgrade_cost = int(self.player.speed_upgrade_cost * 1.5)
+
+    def buy_bullet_speed_upgrade(self):
+        if self.player.coins >= self.player.bullet_speed_upgrade_cost:
+            self.player.coins -= self.player.bullet_speed_upgrade_cost
+            #speed is %10 increase
+            self.player.speed_multiplier *= 1.1
+            #cost is exponential
+            self.player.bullet_speed_upgrade_cost = int(self.player.bullet_speed_upgrade_cost * 1.5)
 
     def draw(self):
         #choose which display to select
@@ -469,7 +533,10 @@ class Game:
         #makes roud higher
         self.round_number += 1
         #calculation for zombies each round +3
-        self.zombies_to_spawn = 5 + (self.round_number - 1) * 3
+        # self.zombies_to_spawn = 5 + (self.round_number - 1) * 3
+        #makes zombies spawn exponentially
+        #math used by videos/ai
+        self.zombies_to_spawn = int(5 * (1.3 ** (self.round_number - 1)))
         #turns True when the round is started to let-
         #-check round to not start another
         self.round_active = True
@@ -484,16 +551,26 @@ class Game:
 
     def spawn_zombies(self):
         #makes zombies spawn based on calculations from earlier
-        for i in range(self.zombies_to_spawn):
+        if self.round_active:
+            #zombies spawn 8 at a time
+            while self.zombies_alive < 8 and self.zombies_to_spawn > 0:
+            #keep choosing random coordinates
+                while True:
             #x and y are random *will change
-            x = random.randint(1, 30)
-            y = random.randint(1, 30)
+                    x = random.randint(1, 30)
+                    y = random.randint(1, 30)
+                    #convert tile coordinates into pixel coordinates
+                    spawn_pos = pg.math.Vector2(x * TILESIZE, y * TILESIZE)
+                    ##check distance between zombie and player
+                    if spawn_pos.distance_to(self.player.pos) > 300:
+                        break
+
             #spawns mob
-            Mob(self, x, y)
+                Mob(self, x, y)
             #counter for amount of zombies alive 
-            self.zombies_alive += 1
+                self.zombies_alive += 1
             #makes sure round is still active
-            self.round_active = True
+                self.round_active = True
         # print("Zombie Spawned")
 
     #Spawn zombies gradually
@@ -513,7 +590,7 @@ class Game:
             elapsed_time = pg.time.get_ticks() - self.round_cooldown_start
 
         #if 5 seconds goes by turn off cooldown and start round
-            if elapsed_time >= 10000:
+            if elapsed_time >= 15000:
                 self.round_cooldown = False
                 self.in_shop = False
                 self.start_round()
@@ -523,7 +600,7 @@ class Game:
         if self.start_delay:
             elapsed_time = pg.time.get_ticks() - self.start_timer
 
-            if elapsed_time >= 1000:
+            if elapsed_time >= 10000:
                 self.start_delay = False
                 self.start_round()
 
