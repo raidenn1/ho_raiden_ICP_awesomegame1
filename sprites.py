@@ -54,6 +54,8 @@ def collide_with_walls(sprite, group, dir):
             sprite.vel.y = 0
             sprite.hit_rect.centery = sprite.pos.y
 
+#New functions/classes created since the first day of making my game
+#Reworked Player, Bullet, Camera, Reworked Mob
 
 
 
@@ -63,6 +65,9 @@ class Player(Sprite):
         self.groups = game.all_sprites
         Sprite.__init__(self, self.groups)
         self.game = game
+
+
+        #68-77 is old code i kept it because it was a major part of my game at one point
         # self.spritesheet = Spritesheet(path.join(self.game.img_dir, "Player_Shotgun.png"))
         # self.load_images()
         # self.image = pg.Surface((0, 0))
@@ -83,12 +88,11 @@ class Player(Sprite):
         #set starting weapon
         self.current_weapon = self.game.weapon
         #normal just rescales image like earlier but makes sure its weapon
-        self.base_player_image = pg.transform.scale(self.player_images[self.current_weapon], (96, 72)
-)
+        self.base_player_image = pg.transform.scale(self.player_images[self.current_weapon], (96, 72))
 
         # self.image = pg.transform.smoothscale(self.image, (96, 72))
         self.image = self.base_player_image
-        # -----------------
+      
 
         #player heart sprite
         self.heart = pg.image.load(path.join(self.game.img_dir, "heart.png")).convert_alpha()
@@ -134,8 +138,16 @@ class Player(Sprite):
         #bullet buy
         self.bullet_speed_multiplier = 1.0
         self.bullet_speed_upgrade_cost = 500
-    # in progress   
+
+
+        #fire rate buy
+        self.fire_rate_multiplier = 1.0
+        self.fire_rate_upgrade_cost = 500
+
+
+    #take damage which is 25 per hit
     def take_damage(self, zombie_dmg):
+        #100 - 25
         self.health -= zombie_dmg
         
 
@@ -147,9 +159,12 @@ class Player(Sprite):
     #     if self.current_time - self.last_hit >= 1000:
     #             self.take_damage(zombie_dmg)
 
+    #at first every hit would be 25 hits per the framrate
+    #i kept that hit would be every second since it is at update
+    #to make sure the player does not die instantly i make sure when the last hit was and add a cooldown
     def can_take_damage(self, zombie_dmg):
         current_time = pg.time.get_ticks()
-
+        #if it has been 1 second allow another hit 
         if current_time - self.last_hit >= 1000:
             self.take_damage(zombie_dmg)
             self.last_hit = current_time            
@@ -213,43 +228,32 @@ class Player(Sprite):
     def is_shooting(self):
         # update() also repeatedly decreasing cooldown
         if self.shoot_cooldown == 0:
-            # self.shoot_cooldown = SHOOT_COOLDOWN
-            # spawn_bullet_pos = self.pos
-            # #instantiates it tuples for x &y values
-            # self.bullet = Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle)
-
-            # self.change_weapon()
-            # self.shoot_cooldown = self.shoot_rate
-
-
+            #this is what actually makes the guns stand out from each other
             #each bullet settings
             if self.game.weapon == "pistol":
-                # self.shoot_pistol()
                 self.damage = 25
                 self.bullet_speed = 12
                 self.shoot_rate = 20
 
             elif self.game.weapon == "shotgun":
-                # self.shoot_shotgun()
                 self.damage = 12
                 self.bullet_speed = 10
                 self.shoot_rate = 50
                 
             elif self.game.weapon == "rifle":
-                # self.shoot_rifle()
                 self.damage = 15
                 self.bullet_speed = 15
                 self.shoot_rate = 7
 
             elif self.game.weapon == "sniper":
-                # self.shoot_sniper()
                 self.damage = 125
                 self.bullet_speed = 20
                 self.shoot_rate = 70
+
             #similar to health
             self.damage = int(self.damage * self.damage_multiplier)
             #sets the cooldown for each weapon
-            self.shoot_cooldown = self.shoot_rate
+            self.shoot_cooldown = max(1, int(self.shoot_rate / self.fire_rate_multiplier))
 
             #depending on the weapon
             #use that function to make each gun
@@ -309,6 +313,10 @@ class Player(Sprite):
         Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle)
         Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle + 7)
         Bullet(self.game, spawn_bullet_pos[0], spawn_bullet_pos[1], self.angle + 15)
+
+        #i learned that since my player is leaning toward the mouse,
+        #if you subtract or add degrees you are able to change the angle on where the bullet goes
+        #so if you do this multiple times you make a spread like a shotgun
 
     def shoot_rifle(self):
         spawn_bullet_pos = self.pos
@@ -615,6 +623,7 @@ class Mob(Sprite):
         #if health is 0 kills mob
         if self.health <= 0:
             self.kill()
+            #these stats are just for at the end of game screen
             self.game.zombies_alive -= 1
             self.game.zombies_killed += 1
 
@@ -652,9 +661,6 @@ class Mob(Sprite):
             #noticed a bug before release
             #similar to how player changed velocity while moving diagnally and copy pasted code
             #zombie velocity vector being checked if its moving
-            # if self.vel.length() > 0:
-                #if moving the speed is reduced while keeping direction
-                # self.vel = self.vel.normalize() * self.speed
 
             if self.vel.length() > self.speed:
                 self.vel = self.vel.normalize() * self.speed
@@ -692,7 +698,6 @@ class Mob(Sprite):
                     bottom = self.rect.bottom
                     self.image = self.idle_frames[self.current_frame]
                     self.image.set_colorkey(BLACK)
-                    # self.rect = self.image.get_rect()
                     self.rect.bottom = bottom
             # added right or left walking animation
             elif self.dir == "right" or self.dir == "left":
@@ -706,6 +711,9 @@ class Mob(Sprite):
                     # self.rect = self.image.get_rect()
                     self.rect.center = center
                     pass
+
+
+
     # used auto complete by creating a chase method using pos vectors and obj as a parameter 
     #ai prompt for debugging accel
     #min prevents positive velocity from exceeding self.speed

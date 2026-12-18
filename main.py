@@ -219,7 +219,7 @@ class Game:
 
             # shop items for purchase
             if event.type == pg.KEYDOWN:
-
+                #shop buys
                 if event.key == pg.K_1:
                     self.buy_weapon("pistol", 0)
 
@@ -245,7 +245,7 @@ class Game:
                     self.buy_speed_upgrade()
 
                 if event.key == pg.K_9:
-                    self.buy_bullet_speed_upgrade()
+                    self.buy_fire_rate_upgrade()
     #learned default parameters very useful
     def draw_text(self, text, size, color, x, y, font="arial"):
 
@@ -301,6 +301,7 @@ class Game:
         self.zombie_spawning()
         self.all_sprites.update()
         self.check_start()
+        #if player reaches 0 game over
         if self.player.health <= 0:
             self.game_over = True
 
@@ -310,7 +311,9 @@ class Game:
 
         #transparent black overlay
         overlay = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
+        #overlay
         overlay.fill((0, 0, 0, 180))
+        #draws onto screen
         self.screen.blit(overlay, (0, 0))
 
         #game over title
@@ -392,8 +395,8 @@ class Game:
             self.draw_text("Press 8 to buy", 20, WHITE, 830, 400, "Trebuchet MS")
 
             #bullet speed multiplier
-            self.draw_text("Bullet Speed +10%", 32, GREEN, 830, 460, "Trebuchet MS")
-            self.draw_text(f"Cost: ${self.player.bullet_speed_upgrade_cost}",24, WHITE, 830, 500, "Trebuchet MS")
+            self.draw_text("Fire rate +10%", 32, GREEN, 830, 460, "Trebuchet MS")
+            self.draw_text(f"Cost: ${self.player.fire_rate_upgrade_cost}",24, WHITE, 830, 500, "Trebuchet MS")
             self.draw_text("Press 9 to buy", 20, WHITE, 830, 530, "Trebuchet MS")
             
     # draws game
@@ -458,14 +461,15 @@ class Game:
 
         #weapon display
         self.draw_text(f"Weapon: {self.weapon.capitalize()}", 32, WHITE, 850, 700, "Trebuchet MS")
+
     #buy weapon function 
     def buy_weapon(self, weapon, cost):
         if self.player.coins >= cost:
             self.player.coins -= cost
             self.weapon = weapon
-            print("Weapon purchased!")
-        else:
-            print("Not enough coins!")
+        #     print("Weapon purchased!")
+        # else:
+        #     print("Not enough coins!")
 
     def buy_health(self):
         if self.player.coins >= 500 and self.player.health < self.player.max_health:
@@ -477,13 +481,15 @@ class Game:
         #min selects lowest value
             self.player.health = min(self.player.health, self.player.max_health)
 
+    #after this damage upgrade I just copied and pasted this for the other multipliers
+    #same in player init I just copy and pasted code after I got one working
     def buy_damage_upgrade(self):
         if self.player.coins >= self.player.damage_upgrade_cost:
             self.player.coins -= self.player.damage_upgrade_cost
 
             #ncrease damage multiplier by 10%
             self.player.damage_multiplier *= 1.1
-            #makes next purchase 50% more expensive
+            #makes next purchase more expensive exponentially
             self.player.damage_upgrade_cost = int(self.player.damage_upgrade_cost * 1.5)
             
 
@@ -505,17 +511,20 @@ class Game:
             self.player.speed_multiplier *= 1.1
             self.player.speed_upgrade_cost = int(self.player.speed_upgrade_cost * 1.5)
 
-    def buy_bullet_speed_upgrade(self):
-        if self.player.coins >= self.player.bullet_speed_upgrade_cost:
-            self.player.coins -= self.player.bullet_speed_upgrade_cost
-            #speed is %10 increase
-            self.player.bullet_speed_multiplier *= 1.1
-            #cost is exponential
-            self.player.bullet_speed_upgrade_cost = int(self.player.bullet_speed_upgrade_cost * 1.5)
+
+    def buy_fire_rate_upgrade(self):
+        if self.player.coins >= self.player.fire_rate_upgrade_cost:
+            self.player.coins -= self.player.fire_rate_upgrade_cost
+            #i changed it to 1.2 here bc 1.1 was a little too low to notice
+            #but i kept 10% on the screen to make the player think that 10% is balanced and good
+            self.player.fire_rate_multiplier *= 1.2
+            self.player.fire_rate_upgrade_cost = int(self.player.fire_rate_upgrade_cost * 1.5)
 
     def draw(self):
         #choose which display to select
         #if player is able to select shop draw it
+        #rewritten draw function
+        #automatically does into game but selects one depending on events
         if self.game_over:
             self.draw_game_over()
         #auto selects game
@@ -528,6 +537,14 @@ class Game:
 
         #updates display
         pg.display.flip()
+
+    #the round logic is
+    #the game starts on round 1, and is constantly checking if there are no zombies left alive/to spawn
+    #if none alive/to spawn start another round
+    #each time start_round() is called zombies are to get more health and more to spawn 
+    
+
+
 
     def start_round(self):
         #makes roud higher
